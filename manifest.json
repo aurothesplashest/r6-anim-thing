@@ -2,9 +2,6 @@
   "format": "R6AnimationLibrary",
   "version": 1,
   "animations": [
-    "dance",
-    "idle",
-    "walk",
-    "wave"
+    "ridingTest",
   ]
 }
