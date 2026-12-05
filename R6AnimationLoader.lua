@@ -404,23 +404,27 @@ local function createUI()
         cards = {},
         destroyed = false,
         speed = 1,
-        loopMode = "AUTO", -- AUTO uses the animation's exported loop setting.
+        loopMode = "AUTO",
         names = {},
     }
 
+    -- Neutral Roblox-inspired dark theme: charcoal surfaces and Roblox blue.
     local COLORS = {
-        background = Color3.fromRGB(15, 13, 25),
-        panel = Color3.fromRGB(24, 21, 39),
-        panelLight = Color3.fromRGB(34, 29, 54),
-        card = Color3.fromRGB(30, 26, 47),
-        cardHover = Color3.fromRGB(43, 35, 67),
-        accent = Color3.fromRGB(166, 112, 255),
-        accentDark = Color3.fromRGB(103, 70, 181),
-        cyan = Color3.fromRGB(107, 222, 255),
-        text = Color3.fromRGB(245, 241, 255),
-        muted = Color3.fromRGB(157, 148, 181),
-        success = Color3.fromRGB(117, 238, 190),
-        danger = Color3.fromRGB(255, 112, 143),
+        window = Color3.fromRGB(31, 33, 36),
+        header = Color3.fromRGB(26, 28, 31),
+        surface = Color3.fromRGB(39, 42, 46),
+        surfaceHover = Color3.fromRGB(48, 52, 57),
+        surfaceActive = Color3.fromRGB(37, 55, 69),
+        input = Color3.fromRGB(24, 26, 29),
+        border = Color3.fromRGB(63, 67, 73),
+        borderActive = Color3.fromRGB(0, 162, 255),
+        accent = Color3.fromRGB(0, 162, 255),
+        accentDark = Color3.fromRGB(0, 111, 190),
+        text = Color3.fromRGB(242, 243, 245),
+        secondary = Color3.fromRGB(169, 173, 180),
+        muted = Color3.fromRGB(126, 131, 139),
+        success = Color3.fromRGB(67, 190, 130),
+        danger = Color3.fromRGB(235, 80, 80),
     }
 
     local function make(className, properties, parent)
@@ -433,13 +437,13 @@ local function createUI()
     end
 
     local function round(parent, radius)
-        make("UICorner", { CornerRadius = UDim.new(0, radius or 10) }, parent)
+        make("UICorner", { CornerRadius = UDim.new(0, radius or 8) }, parent)
     end
 
     local function stroke(parent, color, transparency, thickness)
         return make("UIStroke", {
-            Color = color or COLORS.accent,
-            Transparency = transparency or 0.55,
+            Color = color or COLORS.border,
+            Transparency = transparency == nil and 0 or transparency,
             Thickness = thickness or 1,
         }, parent)
     end
@@ -465,20 +469,20 @@ local function createUI()
         }, parent)
     end
 
-    local function textButton(parent, text, position, size, bg, fg, textSize)
-        local button = make("TextButton", {
+    local function button(parent, text, position, size, background, foreground, textSize)
+        local result = make("TextButton", {
             AutoButtonColor = false,
-            BackgroundColor3 = bg or COLORS.panelLight,
+            BackgroundColor3 = background or COLORS.surface,
             BorderSizePixel = 0,
             Position = position,
             Size = size,
             Text = text,
-            TextColor3 = fg or COLORS.text,
+            TextColor3 = foreground or COLORS.text,
             TextSize = textSize or 12,
-            Font = Enum.Font.GothamSemibold,
+            Font = Enum.Font.GothamMedium,
         }, parent)
-        round(button, 9)
-        return button
+        round(result, 7)
+        return result
     end
 
     local screenGui = make("ScreenGui", {
@@ -507,112 +511,166 @@ local function createUI()
         parented = pcall(function() screenGui.Parent = CoreGui end)
     end
     if not parented then
-        local playerGui = LocalPlayer:WaitForChild("PlayerGui")
-        screenGui.Parent = playerGui
+        screenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
     end
 
     local main = make("Frame", {
         Name = "Main",
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.fromOffset(430, 520),
-        BackgroundColor3 = COLORS.background,
+        Size = UDim2.fromOffset(464, 566),
+        BackgroundColor3 = COLORS.window,
         BorderSizePixel = 0,
+        ClipsDescendants = true,
     }, screenGui)
     UI.Main = main
-    round(main, 16)
-    stroke(main, COLORS.accent, 0.35, 1.2)
-    make("UIGradient", {
-        Rotation = 115,
-        Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(23, 18, 39)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(12, 12, 22)),
-        }),
-    }, main)
+    round(main, 10)
+    stroke(main, COLORS.border, 0, 1)
 
     local header = make("Frame", {
         Name = "Header",
-        BackgroundTransparency = 1,
-        Size = UDim2.new(1, 0, 0, 64),
+        BackgroundColor3 = COLORS.header,
+        BorderSizePixel = 0,
+        Size = UDim2.new(1, 0, 0, 62),
     }, main)
     UI.Header = header
 
-    local accentBar = make("Frame", {
+    local logo = make("Frame", {
         BackgroundColor3 = COLORS.accent,
         BorderSizePixel = 0,
-        Position = UDim2.fromOffset(17, 17),
-        Size = UDim2.fromOffset(4, 31),
+        Position = UDim2.fromOffset(17, 14),
+        Size = UDim2.fromOffset(34, 34),
     }, header)
-    round(accentBar, 3)
+    round(logo, 8)
+    label(logo, "R6", UDim2.fromScale(0, 0), UDim2.fromScale(1, 1), 13, Color3.new(1, 1, 1), Enum.Font.GothamBold, Enum.TextXAlignment.Center)
 
-    label(header, "R6 / MOTION LIBRARY", UDim2.fromOffset(31, 12), UDim2.fromOffset(270, 24), 17, COLORS.text, Enum.Font.GothamBold)
-    label(header, "GITHUB SYNC  •  LOCAL PLAYBACK", UDim2.fromOffset(32, 36), UDim2.fromOffset(280, 15), 9, COLORS.muted, Enum.Font.GothamMedium)
+    label(header, "Animation Library", UDim2.fromOffset(62, 11), UDim2.fromOffset(250, 23), 16, COLORS.text, Enum.Font.GothamSemibold)
+    label(header, "R6  •  LOCAL PLAYER", UDim2.fromOffset(63, 34), UDim2.fromOffset(220, 15), 10, COLORS.secondary, Enum.Font.Gotham)
 
-    local minimizeButton = textButton(header, "—", UDim2.new(1, -74, 0, 15), UDim2.fromOffset(26, 26), COLORS.panelLight, COLORS.cyan, 15)
-    local destroyButton = textButton(header, "×", UDim2.new(1, -40, 0, 15), UDim2.fromOffset(26, 26), Color3.fromRGB(63, 30, 48), COLORS.danger, 17)
+    local minimizeButton = button(header, "—", UDim2.new(1, -78, 0, 17), UDim2.fromOffset(27, 27), COLORS.surface, COLORS.secondary, 14)
+    local destroyButton = button(header, "×", UDim2.new(1, -43, 0, 17), UDim2.fromOffset(27, 27), COLORS.surface, COLORS.danger, 17)
 
-    label(main, "SELECT AN ANIMATION", UDim2.fromOffset(18, 72), UDim2.fromOffset(240, 20), 10, COLORS.muted, Enum.Font.GothamBold)
-    local countLabel = label(main, "0 AVAILABLE", UDim2.new(1, -130, 0, 72), UDim2.fromOffset(112, 20), 9, COLORS.muted, Enum.Font.GothamMedium, Enum.TextXAlignment.Right)
+    make("Frame", {
+        Name = "HeaderDivider",
+        BackgroundColor3 = COLORS.border,
+        BackgroundTransparency = 0.35,
+        BorderSizePixel = 0,
+        Position = UDim2.fromOffset(0, 61),
+        Size = UDim2.new(1, 0, 0, 1),
+    }, main)
 
-    local refreshButton = textButton(main, "↻   REFRESH", UDim2.fromOffset(18, 101), UDim2.fromOffset(190, 32), COLORS.panelLight, COLORS.cyan, 11)
-    local stopButton = textButton(main, "■   STOP PLAYBACK", UDim2.fromOffset(218, 101), UDim2.fromOffset(194, 32), Color3.fromRGB(57, 30, 49), COLORS.danger, 11)
+    label(main, "ANIMATIONS", UDim2.fromOffset(18, 72), UDim2.fromOffset(180, 19), 10, COLORS.secondary, Enum.Font.GothamBold)
+    local countLabel = label(main, "0 ANIMATIONS", UDim2.new(1, -150, 0, 72), UDim2.fromOffset(132, 19), 10, COLORS.muted, Enum.Font.GothamMedium, Enum.TextXAlignment.Right)
+
+    local searchBox = make("TextBox", {
+        Name = "Search",
+        BackgroundColor3 = COLORS.input,
+        BorderSizePixel = 0,
+        Position = UDim2.fromOffset(18, 101),
+        Size = UDim2.new(1, -86, 0, 36),
+        ClearTextOnFocus = false,
+        Font = Enum.Font.Gotham,
+        PlaceholderText = "Search animations",
+        PlaceholderColor3 = COLORS.muted,
+        Text = "",
+        TextColor3 = COLORS.text,
+        TextSize = 12,
+        TextXAlignment = Enum.TextXAlignment.Left,
+    }, main)
+    round(searchBox, 7)
+    stroke(searchBox, COLORS.border, 0.15, 1)
+    make("UIPadding", {
+        PaddingLeft = UDim.new(0, 12),
+        PaddingRight = UDim.new(0, 10),
+    }, searchBox)
+
+    local refreshButton = button(main, "↻", UDim2.new(1, -57, 0, 101), UDim2.fromOffset(39, 36), COLORS.surface, COLORS.text, 19)
+    refreshButton.Name = "Refresh"
+    stroke(refreshButton, COLORS.border, 0.15, 1)
 
     local scroll = make("ScrollingFrame", {
         Name = "AnimationList",
-        BackgroundColor3 = COLORS.panel,
+        BackgroundTransparency = 1,
         BorderSizePixel = 0,
-        Position = UDim2.fromOffset(18, 145),
-        Size = UDim2.new(1, -36, 0, 262),
+        Position = UDim2.fromOffset(18, 148),
+        Size = UDim2.new(1, -36, 0, 278),
         CanvasSize = UDim2.fromOffset(0, 0),
         ScrollBarThickness = 4,
-        ScrollBarImageColor3 = COLORS.accent,
+        ScrollBarImageColor3 = COLORS.muted,
+        ScrollBarImageTransparency = 0.15,
         AutomaticCanvasSize = Enum.AutomaticSize.None,
     }, main)
-    round(scroll, 11)
-    stroke(scroll, Color3.fromRGB(93, 75, 130), 0.78, 1)
+
     make("UIPadding", {
-        PaddingTop = UDim.new(0, 9),
-        PaddingBottom = UDim.new(0, 9),
-        PaddingLeft = UDim.new(0, 9),
-        PaddingRight = UDim.new(0, 9),
+        PaddingTop = UDim.new(0, 1),
+        PaddingBottom = UDim.new(0, 5),
+        PaddingLeft = UDim.new(0, 1),
+        PaddingRight = UDim.new(0, 5),
     }, scroll)
 
-    local grid = make("UIGridLayout", {
-        CellSize = UDim2.new(0.5, -13, 0, 58),
-        CellPadding = UDim2.fromOffset(8, 8),
-        FillDirection = Enum.FillDirection.Horizontal,
-        FillDirectionMaxCells = 2,
+    local listLayout = make("UIListLayout", {
+        Padding = UDim.new(0, 7),
+        FillDirection = Enum.FillDirection.Vertical,
+        HorizontalAlignment = Enum.HorizontalAlignment.Center,
         SortOrder = Enum.SortOrder.LayoutOrder,
     }, scroll)
 
-    local playbackPanel = make("Frame", {
-        Name = "PlaybackControls",
-        BackgroundColor3 = COLORS.panel,
-        BorderSizePixel = 0,
-        Position = UDim2.fromOffset(18, 418),
-        Size = UDim2.new(1, -36, 0, 88),
-    }, main)
-    round(playbackPanel, 11)
-    stroke(playbackPanel, Color3.fromRGB(93, 75, 130), 0.78, 1)
+    local emptyLabel = label(main, "No animations found", UDim2.fromOffset(18, 148), UDim2.new(1, -36, 0, 278), 13, COLORS.muted, Enum.Font.Gotham, Enum.TextXAlignment.Center)
+    emptyLabel.Visible = false
+    emptyLabel.ZIndex = 4
 
-    label(playbackPanel, "SPEED", UDim2.fromOffset(12, 9), UDim2.fromOffset(55, 27), 9, COLORS.muted, Enum.Font.GothamBold)
-    local speedMinus = textButton(playbackPanel, "−", UDim2.fromOffset(67, 8), UDim2.fromOffset(27, 28), COLORS.panelLight, COLORS.text, 17)
-    local speedValue = label(playbackPanel, "1.00x", UDim2.fromOffset(99, 8), UDim2.fromOffset(49, 28), 12, COLORS.cyan, Enum.Font.GothamBold, Enum.TextXAlignment.Center)
-    local speedPlus = textButton(playbackPanel, "+", UDim2.fromOffset(151, 8), UDim2.fromOffset(27, 28), COLORS.panelLight, COLORS.text, 16)
-    local loopButton = textButton(playbackPanel, "LOOP: AUTO", UDim2.new(1, -132, 0, 8), UDim2.fromOffset(120, 28), COLORS.panelLight, COLORS.accent, 10)
-    local statusLabel = label(playbackPanel, "READY  •  WAITING FOR ANIMATION LIST", UDim2.fromOffset(12, 47), UDim2.new(1, -24, 0, 25), 9, COLORS.muted, Enum.Font.GothamMedium)
+    make("Frame", {
+        Name = "FooterDivider",
+        BackgroundColor3 = COLORS.border,
+        BackgroundTransparency = 0.35,
+        BorderSizePixel = 0,
+        Position = UDim2.fromOffset(18, 438),
+        Size = UDim2.new(1, -36, 0, 1),
+    }, main)
+
+    local statusDot = make("Frame", {
+        BackgroundColor3 = COLORS.success,
+        BorderSizePixel = 0,
+        Position = UDim2.fromOffset(20, 451),
+        Size = UDim2.fromOffset(8, 8),
+    }, main)
+    round(statusDot, 5)
+
+    local statusLabel = label(main, "Ready", UDim2.fromOffset(36, 444), UDim2.new(1, -54, 0, 22), 10, COLORS.secondary, Enum.Font.GothamMedium)
     UI.StatusLabel = statusLabel
 
-    local mini = textButton(screenGui, "R6   ▴", UDim2.new(1, -105, 1, -74), UDim2.fromOffset(86, 38), COLORS.panel, COLORS.cyan, 12)
+    local playbackPanel = make("Frame", {
+        Name = "PlaybackControls",
+        BackgroundColor3 = COLORS.surface,
+        BorderSizePixel = 0,
+        Position = UDim2.fromOffset(18, 475),
+        Size = UDim2.new(1, -36, 0, 48),
+    }, main)
+    round(playbackPanel, 8)
+    stroke(playbackPanel, COLORS.border, 0.15, 1)
+
+    label(playbackPanel, "SPEED", UDim2.fromOffset(10, 0), UDim2.fromOffset(43, 48), 9, COLORS.secondary, Enum.Font.GothamBold)
+    local speedMinus = button(playbackPanel, "−", UDim2.fromOffset(55, 9), UDim2.fromOffset(27, 30), COLORS.input, COLORS.text, 17)
+    local speedValue = label(playbackPanel, "1.00x", UDim2.fromOffset(84, 0), UDim2.fromOffset(52, 48), 11, COLORS.text, Enum.Font.GothamSemibold, Enum.TextXAlignment.Center)
+    local speedPlus = button(playbackPanel, "+", UDim2.fromOffset(137, 9), UDim2.fromOffset(27, 30), COLORS.input, COLORS.text, 16)
+
+    local loopButton = button(playbackPanel, "LOOP  AUTO", UDim2.new(1, -178, 0, 9), UDim2.fromOffset(94, 30), COLORS.input, COLORS.secondary, 9)
+    local stopButton = button(playbackPanel, "STOP", UDim2.new(1, -77, 0, 9), UDim2.fromOffset(67, 30), Color3.fromRGB(72, 43, 45), COLORS.danger, 10)
+
+    label(main, "LOCAL PREVIEW  •  R6", UDim2.fromOffset(18, 535), UDim2.new(1, -36, 0, 16), 9, COLORS.muted, Enum.Font.GothamMedium)
+
+    local mini = button(screenGui, "R6  ▲", UDim2.new(1, -102, 1, -62), UDim2.fromOffset(84, 36), COLORS.header, COLORS.text, 11)
     mini.Name = "MiniRestore"
     mini.Visible = false
-    stroke(mini, COLORS.accent, 0.25, 1.2)
+    stroke(mini, COLORS.border, 0, 1)
     UI.Mini = mini
 
     local function setStatus(text, color)
-        if not UI.destroyed and statusLabel and statusLabel.Parent then
-            statusLabel.Text = string.upper(tostring(text))
-            statusLabel.TextColor3 = color or COLORS.muted
+        if UI.destroyed then return end
+        if statusLabel and statusLabel.Parent then
+            statusLabel.Text = tostring(text)
+            statusLabel.TextColor3 = color or COLORS.secondary
+            statusDot.BackgroundColor3 = color or COLORS.success
         end
     end
 
@@ -627,22 +685,49 @@ local function createUI()
 
     local function updateControls()
         speedValue.Text = string.format("%.2fx", UI.speed)
-        loopButton.Text = "LOOP: " .. UI.loopMode
-        loopButton.TextColor3 = UI.loopMode == "ON" and COLORS.success or (UI.loopMode == "OFF" and COLORS.danger or COLORS.accent)
+        loopButton.Text = "LOOP  " .. UI.loopMode
+        if UI.loopMode == "ON" then
+            loopButton.TextColor3 = COLORS.accent
+        elseif UI.loopMode == "OFF" then
+            loopButton.TextColor3 = COLORS.danger
+        else
+            loopButton.TextColor3 = COLORS.secondary
+        end
     end
 
     local function updateCards()
         local current = Player.GetCurrent()
         for name, cardData in pairs(UI.cards) do
             local active = current == name
-            cardData.button.BackgroundColor3 = active and Color3.fromRGB(53, 38, 79) or COLORS.card
-            cardData.stroke.Color = active and COLORS.accent or Color3.fromRGB(86, 74, 113)
-            cardData.stroke.Transparency = active and 0.12 or 0.75
-            cardData.name.TextColor3 = active and COLORS.text or Color3.fromRGB(218, 211, 235)
+            cardData.button.BackgroundColor3 = active and COLORS.surfaceActive or COLORS.surface
+            cardData.stroke.Color = active and COLORS.borderActive or COLORS.border
+            cardData.stroke.Transparency = active and 0 or 0.15
+            cardData.icon.BackgroundColor3 = active and COLORS.accentDark or COLORS.input
+            cardData.iconText.TextColor3 = active and Color3.new(1, 1, 1) or COLORS.secondary
+            cardData.name.TextColor3 = active and COLORS.text or COLORS.text
             cardData.state.Text = active and "PLAYING" or "PLAY"
-            cardData.state.TextColor3 = active and COLORS.success or COLORS.muted
-            cardData.dot.BackgroundColor3 = active and COLORS.success or Color3.fromRGB(91, 82, 112)
+            cardData.state.TextColor3 = active and COLORS.accent or COLORS.secondary
+            cardData.statePill.BackgroundColor3 = active and Color3.fromRGB(22, 75, 105) or COLORS.input
         end
+    end
+
+    local function applyFilter()
+        local query = string.lower(searchBox.Text or "")
+        local visibleCount = 0
+        for name, cardData in pairs(UI.cards) do
+            local displayName = cardData.displayName
+            local visible = query == "" or string.find(string.lower(name), query, 1, true) ~= nil
+                or string.find(string.lower(displayName), query, 1, true) ~= nil
+            cardData.button.Visible = visible
+            if visible then visibleCount += 1 end
+        end
+        emptyLabel.Visible = visibleCount == 0
+        if #UI.names > 0 and visibleCount == 0 then
+            emptyLabel.Text = "No matching animations"
+        else
+            emptyLabel.Text = "No animations found"
+        end
+        scroll.CanvasSize = UDim2.fromOffset(0, listLayout.AbsoluteContentSize.Y + 8)
     end
 
     local function clearCards()
@@ -662,56 +747,69 @@ local function createUI()
         local card = make("TextButton", {
             Name = "Animation_" .. name,
             AutoButtonColor = false,
-            BackgroundColor3 = COLORS.card,
+            BackgroundColor3 = COLORS.surface,
             BorderSizePixel = 0,
             Text = "",
+            Size = UDim2.new(1, -4, 0, 54),
             LayoutOrder = index,
         }, scroll)
-        round(card, 9)
-        local cardStroke = stroke(card, Color3.fromRGB(86, 74, 113), 0.75, 1)
-        local dot = make("Frame", {
-            BackgroundColor3 = Color3.fromRGB(91, 82, 112),
+        round(card, 8)
+        local cardStroke = stroke(card, COLORS.border, 0.15, 1)
+
+        local iconFrame = make("Frame", {
+            BackgroundColor3 = COLORS.input,
             BorderSizePixel = 0,
-            Position = UDim2.fromOffset(11, 23),
-            Size = UDim2.fromOffset(7, 7),
+            Position = UDim2.fromOffset(10, 10),
+            Size = UDim2.fromOffset(34, 34),
         }, card)
-        round(dot, 5)
+        round(iconFrame, 7)
+        local iconText = label(iconFrame, "▶", UDim2.fromScale(0, 0), UDim2.fromScale(1, 1), 11, COLORS.secondary, Enum.Font.GothamBold, Enum.TextXAlignment.Center)
 
         local displayName = name:gsub("_", " "):gsub("%-", " ")
-        label(card, displayName, UDim2.fromOffset(25, 10), UDim2.new(1, -75, 0, 20), 11, COLORS.text, Enum.Font.GothamSemibold)
-        local stateLabel = label(card, "PLAY", UDim2.new(1, -54, 0, 17), UDim2.fromOffset(45, 18), 8, COLORS.muted, Enum.Font.GothamBold, Enum.TextXAlignment.Right)
-        local hint = label(card, "R6 ANIMATION", UDim2.fromOffset(25, 31), UDim2.new(1, -35, 0, 14), 8, COLORS.muted, Enum.Font.Gotham, Enum.TextXAlignment.Left)
+        local nameLabel = label(card, displayName, UDim2.fromOffset(55, 7), UDim2.new(1, -160, 0, 21), 12, COLORS.text, Enum.Font.GothamMedium)
+        label(card, "R6 ANIMATION", UDim2.fromOffset(56, 29), UDim2.new(1, -160, 0, 15), 9, COLORS.muted, Enum.Font.Gotham)
+
+        local statePill = make("Frame", {
+            BackgroundColor3 = COLORS.input,
+            BorderSizePixel = 0,
+            Position = UDim2.new(1, -91, 0, 13),
+            Size = UDim2.fromOffset(78, 28),
+        }, card)
+        round(statePill, 6)
+        local stateLabel = label(statePill, "PLAY", UDim2.fromScale(0, 0), UDim2.fromScale(1, 1), 9, COLORS.secondary, Enum.Font.GothamBold, Enum.TextXAlignment.Center)
 
         UI.cards[name] = {
             button = card,
             stroke = cardStroke,
-            name = card:FindFirstChildOfClass("TextLabel"),
+            icon = iconFrame,
+            iconText = iconText,
+            name = nameLabel,
             state = stateLabel,
-            dot = dot,
-            hint = hint,
+            statePill = statePill,
+            displayName = displayName,
         }
 
         bind(card.MouseEnter, function()
             if Player.GetCurrent() ~= name then
-                card.BackgroundColor3 = COLORS.cardHover
+                card.BackgroundColor3 = COLORS.surfaceHover
             end
         end, UI.cardConnections)
         bind(card.MouseLeave, function()
             if Player.GetCurrent() ~= name then
-                card.BackgroundColor3 = COLORS.card
+                card.BackgroundColor3 = COLORS.surface
             end
         end, UI.cardConnections)
         bind(card.MouseButton1Click, function()
             if UI.destroyed then return end
             if Player.GetCurrent() == name then
                 Player.Stop()
-                setStatus("STOPPED  •  " .. name, COLORS.muted)
+                setStatus("Playback stopped", COLORS.secondary)
             else
                 local ok, result = Player.Play(name, UI.speed, currentLoopOverride())
                 if ok then
-                    setStatus("PLAYING  •  " .. name, COLORS.success)
+                    setStatus("Playing  •  " .. name, COLORS.success)
                 else
-                    setStatus("ERROR  •  " .. tostring(result), COLORS.danger)
+                    setStatus("Error  •  " .. tostring(result), COLORS.danger)
                 end
             end
             updateCards()
@@ -739,48 +837,52 @@ local function createUI()
 
     local function refreshAnimations()
         if UI.destroyed then return end
-        setStatus("SYNCING WITH GITHUB...", COLORS.cyan)
-        refreshButton.Text = "↻   LOADING..."
+        setStatus("Syncing with GitHub...", COLORS.accent)
+        refreshButton.Text = "…"
         local ok, result = pcall(Player.List)
-        refreshButton.Text = "↻   REFRESH"
+        refreshButton.Text = "↻"
         if not ok then
-            setStatus("GITHUB ERROR  •  " .. tostring(result), COLORS.danger)
+            setStatus("GitHub error  •  " .. tostring(result), COLORS.danger)
             return
         end
 
         local names = normalizeNames(result)
         UI.names = names
         clearCards()
-        countLabel.Text = tostring(#names) .. " AVAILABLE"
+        countLabel.Text = tostring(#names) .. (#names == 1 and " ANIMATION" or " ANIMATIONS")
 
         for index, name in ipairs(names) do
             addCard(name, index)
         end
+
         task.defer(function()
             if not UI.destroyed and scroll and scroll.Parent then
-                scroll.CanvasSize = UDim2.fromOffset(0, grid.AbsoluteContentSize.Y + 18)
+                applyFilter()
                 updateCards()
             end
         end)
 
         if #names == 0 then
-            setStatus("NO ANIMATIONS  •  CHECK MANIFEST.JSON", COLORS.danger)
+            emptyLabel.Visible = true
+            emptyLabel.Text = "No animations in manifest"
+            setStatus("No animations available", COLORS.danger)
         else
-            setStatus("READY  •  " .. #names .. " ANIMATIONS LOADED", COLORS.success)
+            emptyLabel.Visible = false
+            setStatus("Library ready", COLORS.success)
         end
     end
 
-    bind(grid:GetPropertyChangedSignal("AbsoluteContentSize"), function()
+    bind(listLayout:GetPropertyChangedSignal("AbsoluteContentSize"), function()
         if not UI.destroyed then
-            scroll.CanvasSize = UDim2.fromOffset(0, grid.AbsoluteContentSize.Y + 18)
+            scroll.CanvasSize = UDim2.fromOffset(0, listLayout.AbsoluteContentSize.Y + 8)
         end
     end)
-
+    bind(searchBox:GetPropertyChangedSignal("Text"), applyFilter)
     bind(refreshButton.MouseButton1Click, refreshAnimations)
     bind(stopButton.MouseButton1Click, function()
         Player.Stop()
         updateCards()
-        setStatus("PLAYBACK STOPPED", COLORS.muted)
+        setStatus("Playback stopped", COLORS.secondary)
     end)
 
     bind(speedMinus.MouseButton1Click, function()
@@ -804,12 +906,11 @@ local function createUI()
         updateControls()
         local current = Player.GetCurrent()
         if current then
-            -- Re-start the current track so the newly selected loop mode takes effect.
             local ok, result = Player.Play(current, UI.speed, currentLoopOverride())
             if not ok then
-                setStatus("ERROR  •  " .. tostring(result), COLORS.danger)
+                setStatus("Error  •  " .. tostring(result), COLORS.danger)
             else
-                setStatus("PLAYING  •  " .. current, COLORS.success)
+                setStatus("Playing  •  " .. current, COLORS.success)
             end
             updateCards()
         end
@@ -849,24 +950,18 @@ local function createUI()
 
     bind(destroyButton.MouseButton1Click, UI.Destroy)
 
-    -- Drag the panel by its header. Touch input is supported too.
+    -- Drag the window from the top bar. The minimize/close controls remain separate.
     local dragging = false
     local dragStart = nil
     local startPosition = nil
     bind(header.InputBegan, function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            dragging = true
-            dragStart = input.Position
-            startPosition = main.Position
-            local endedConnection
-            endedConnection = bind(input.Changed, function()
-                if input.UserInputState == Enum.UserInputState.End then
-                    dragging = false
-                    if endedConnection then
-                        endedConnection:Disconnect()
-                    end
-                end
-            end)
+            local relativeX = input.Position.X - header.AbsolutePosition.X
+            if relativeX < header.AbsoluteSize.X - 112 then
+                dragging = true
+                dragStart = input.Position
+                startPosition = main.Position
+            end
         end
     end)
     bind(UserInputService.InputChanged, function(input)
@@ -880,12 +975,16 @@ local function createUI()
             )
         end
     end)
+    bind(UserInputService.InputEnded, function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end)
 
     updateControls()
     refreshAnimations()
     return UI
 end
-
 local uiOk, uiOrError = pcall(createUI)
 if uiOk then
     environment.R6AnimationLibraryUI = uiOrError
