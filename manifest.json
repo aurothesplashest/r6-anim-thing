@@ -2,6 +2,7 @@
   "format": "R6AnimationLibrary",
   "version": 1,
   "animations": [
-    "ridingTest"
+    "ridingTest",
+    "wave",
   ]
 }
