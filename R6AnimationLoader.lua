@@ -12,8 +12,8 @@
 ]=]
 
 -- EDIT THESE VALUES.
-local GITHUB_USER = "YOUR_GITHUB_USERNAME"
-local GITHUB_REPO = "YOUR_REPOSITORY"
+local GITHUB_USER = "aurothesplashest"
+local GITHUB_REPO = "r6-anim-thing"
 local GITHUB_BRANCH = "main"
 
 local ROOT_URL = string.format(
