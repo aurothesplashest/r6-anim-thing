@@ -1,0 +1,227 @@
+{
+  "format": "R6AnimationJSON",
+  "keyframes": [
+    {
+      "markers": [],
+      "name": "Keyframe",
+      "poses": [
+        {
+          "cframe": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "children": [
+            {
+              "cframe": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                1
+              ],
+              "children": [
+                {
+                  "cframe": [
+                    0,
+                    0,
+                    0,
+                    -1,
+                    0,
+                    0,
+                    0,
+                    -0.9063077569007874,
+                    0.4226182699203491,
+                    0,
+                    0.4226182699203491,
+                    0.9063077569007874
+                  ],
+                  "children": [],
+                  "easingDirection": "In",
+                  "easingStyle": "Linear",
+                  "name": "Left Arm",
+                  "weight": 1
+                }
+              ],
+              "easingDirection": "In",
+              "easingStyle": "Linear",
+              "name": "Torso",
+              "weight": 0
+            }
+          ],
+          "easingDirection": "In",
+          "easingStyle": "Linear",
+          "name": "HumanoidRootPart",
+          "weight": 0
+        }
+      ],
+      "time": 0
+    },
+    {
+      "markers": [],
+      "name": "Keyframe",
+      "poses": [
+        {
+          "cframe": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "children": [
+            {
+              "cframe": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                1
+              ],
+              "children": [
+                {
+                  "cframe": [
+                    0,
+                    0,
+                    0,
+                    -1,
+                    0,
+                    0,
+                    0,
+                    -0.9396713972091675,
+                    -0.34207847714424136,
+                    0,
+                    -0.34207847714424136,
+                    0.9396713972091675
+                  ],
+                  "children": [],
+                  "easingDirection": "In",
+                  "easingStyle": "Linear",
+                  "name": "Left Arm",
+                  "weight": 1
+                }
+              ],
+              "easingDirection": "In",
+              "easingStyle": "Linear",
+              "name": "Torso",
+              "weight": 0
+            }
+          ],
+          "easingDirection": "In",
+          "easingStyle": "Linear",
+          "name": "HumanoidRootPart",
+          "weight": 0
+        }
+      ],
+      "time": 0.20000000298023225
+    },
+    {
+      "markers": [],
+      "name": "Keyframe",
+      "poses": [
+        {
+          "cframe": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "children": [
+            {
+              "cframe": [
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                1
+              ],
+              "children": [
+                {
+                  "cframe": [
+                    0,
+                    0,
+                    0,
+                    -1,
+                    0,
+                    0,
+                    0,
+                    -0.9063077569007874,
+                    0.4226182699203491,
+                    0,
+                    0.4226182699203491,
+                    0.9063077569007874
+                  ],
+                  "children": [],
+                  "easingDirection": "In",
+                  "easingStyle": "Linear",
+                  "name": "Left Arm",
+                  "weight": 1
+                }
+              ],
+              "easingDirection": "In",
+              "easingStyle": "Linear",
+              "name": "Torso",
+              "weight": 0
+            }
+          ],
+          "easingDirection": "In",
+          "easingStyle": "Linear",
+          "name": "HumanoidRootPart",
+          "weight": 0
+        }
+      ],
+      "time": 0.4000000059604645
+    }
+  ],
+  "length": 0.4000000059604645,
+  "looped": true,
+  "name": "wave",
+  "priority": "Core",
+  "rig": "R6",
+  "version": 1
+}
